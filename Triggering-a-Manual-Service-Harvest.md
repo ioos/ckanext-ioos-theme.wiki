@@ -16,6 +16,8 @@ Once the initialization is complete.
 python manage.py queue_reindex
 ```
 
+_Note: You may need to launch into console and execute this manually. I'm still investigating why it sometimes queues successfully and not._
+
 ### Queue Full Harvest
 
 ```
