@@ -83,6 +83,70 @@ curl -XGET "http://<ckan_host>/api/3/action/harvest_source_show?id=cencoos-waf" 
     "success": true
 }
 ```
+
+### Job Report
+
+```
+curl -H "Authorization: <api-key>" -XGET "http://<ckan_url>/api/3/action/harvest_job_report?id=9f2a02f3-1562-4766-9d91-aa2cbfe68c93" -s
+```
+
+```
+{
+    "help": "http://159b79a84c0d/api/3/action/help_show?name=harvest_job_report",
+    "result": {
+        "gather_errors": [],
+        "object_errors": {
+            "31894581-e0b8-4151-9c22-8b943f71d86c": {
+                "errors": [
+                    {
+                        "line": 103,
+                        "message": "Element '{http://www.isotc211.org/2005/gco}Measure': '' is not a valid value of the atomic type 'xs:double'.",
+                        "type": "Validation"
+                    }
+                ],
+                "guid": "cbf5e2aacaa0a8ecf35c15dafd444bcd",
+                "original_url": "http://192.168.99.100:3001/GCOOS/CONUS_12km_2012_TwoD.xml"
+            },
+            "a1c5468e-f858-467b-833d-13cb8b6f6b22": {
+                "errors": [
+                    {
+                        "line": 103,
+                        "message": "Element '{http://www.isotc211.org/2005/gco}Measure': '' is not a valid value of the atomic type 'xs:double'.",
+                        "type": "Validation"
+                    }
+                ],
+                "guid": "9c1462c8f960e643437c8e5f40d7d847",
+                "original_url": "http://192.168.99.100:3001/GCOOS/CONUS_12km_2013_TwoD.xml"
+            },
+            "a2a755f7-5ea5-4fb0-810e-ae6a9bd4ea9d": {
+                "errors": [
+                    {
+                        "line": 103,
+                        "message": "Element '{http://www.isotc211.org/2005/gco}Measure': '' is not a valid value of the atomic type 'xs:double'.",
+                        "type": "Validation"
+                    }
+                ],
+                "guid": "ea99f90649876189dbdf690c508f91cc",
+                "original_url": "http://192.168.99.100:3001/GCOOS/CONUS_12km_2013_Best.xml"
+            },
+            "e6f789a5-00be-41dc-954c-51b23670c3a1": {
+                "errors": [
+                    {
+                        "line": 103,
+                        "message": "Element '{http://www.isotc211.org/2005/gco}Measure': '' is not a valid value of the atomic type 'xs:double'.",
+                        "type": "Validation"
+                    }
+                ],
+                "guid": "2887aa1c7a9a340ff816637e78a1f129",
+                "original_url": "http://192.168.99.100:3001/GCOOS/CONUS_12km_2012_Best.xml"
+            }
+        }
+    },
+    "success": true
+}
+```
+
+
 ### References
 
 - [Harvest View Source Code](https://github.com/ckan/ckanext-harvest/blob/master/ckanext/harvest/controllers/view.py)
