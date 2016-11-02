@@ -14,4 +14,6 @@ curl -XGET "http://<ckan_host>/api/3/action/harvest_source_show?id=cencoos-waf" 
 ```
 
 
+### References
 
+- [Harvest View Source Code](https://github.com/ckan/ckanext-harvest/blob/master/ckanext/harvest/controllers/view.py)
