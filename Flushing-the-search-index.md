@@ -1,9 +1,11 @@
-Occasionally the Solr search index contents become out of sync with CKAN database. This can occur if the database is restored to a prior version, or if the spatial search backend is changed in the CKAN configuration, among other causes.  Remedying the situation involves rebuilding the search index via `paster` via the `search-index rebuild` command.  There are two main forms to the command:
+Occasionally the Solr search index contents can become out of sync with CKAN database. This can occur if the database is restored to a prior version, or if the spatial search backend is changed in the CKAN configuration, among other causes.  Remedying the situation involves rebuilding the search index via `paster` via the `search-index rebuild` command.  There are two main forms to the command:
 
 `paster --plugin=ckan search-index rebuild -c /etc/ckan/default/ckan.ini` will first clear the index contents and then rebuild the index.
 
 `paster --plugin=ckan search-index rebuild -r -c /etc/ckan/default/ckan.ini` will keep the original index intact and
 will incrementally update the documents contained within the index.  This appears to run slower than the previous invocation, but has the advantage that it keeps the documents intact while running, so it is preferable when performing operations on a production deployment.
+
+
 
 ## Example usage:
 Log into the server that's running the docker container.
