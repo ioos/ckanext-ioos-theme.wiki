@@ -32,7 +32,7 @@ After a few days of investigations, we learned that there are several problems.
    every single harvest that we do, all the metadata gets stored as a revision
    if it was changed in the slightest. So, we're storing several gigabytes of
      old XML files that we don't need to be retaining as rows in our
-     `harvest_object` database.
+     `harvest_object` table.
 
 3. Dangling records. We found several hundred thousand records in the database
    that weren't attached to any package or anything relevant. These were things
@@ -41,7 +41,7 @@ After a few days of investigations, we learned that there are several problems.
    created and left dangling by failed harvests or something that doesn't
    complete. 
 
-4. [Critical indexes missing.](#Constraints-and-Indexes) We found that very
+4. [Critical indexes missing.](#constraints-and-indexes) We found that very
    important columns in several tables lacked indexes which makes general access
    slow.
 
@@ -56,6 +56,9 @@ After a few days of investigations, we learned that there are several problems.
 ### 
 
 ### Constraints and Indexes
+
+The following SQL script drops the foreign key constraints that severely impacts
+performance.
 
 ```sql
 
@@ -142,6 +145,9 @@ ALTER TABLE "public"."revision" DROP CONSTRAINT "revision_pkey";
 ALTER TABLE "public"."system_info_revision" DROP CONSTRAINT "system_info_revision_pkey";
 ```
 
+The following SQL script creates indexes on several columns that are frequently
+accessed and used in JOIN-based queries.
+
 ```sql
 create index idx_harvest_object_guid on harvest_object(guid);
 create index idx_harvest_object_pkg_id on harvest_object(package_id);
@@ -209,11 +215,14 @@ drop index idx_pkg_title;
 drop index idx_pkg_uname;
 ```
 
-### DELETE deleted packages
+### Purge deleted packages
+
+The following SQL script can be used to purge the database of packages that are
+marked for deletion.
 
 ```sql
 begin; 
-    update package set state = 'to_delete' where state <> 'active' and revision_id in (select id from revision where timestamp < now() - interval '1 day');
+    update package set state = 'to_delete' where state <> 'active';
     update package set state = 'to_delete' where owner_org is null;
     delete from resource_revision where package_id in (select id from package where state = 'to_delete' );
     delete from package_tag_revision where package_id in (select id from package where state = 'to_delete');
@@ -228,7 +237,96 @@ begin;
     delete from harvest_object_error hoe using harvest_object ho where ho.id = hoe.harvest_object_id and package_id  in (select id from package where state = 'to_delete');
     delete from harvest_object_extra hoe using harvest_object ho where ho.id = hoe.harvest_object_id and package_id  in (select id from package where state = 'to_delete');
     delete from harvest_object where package_id in (select id from package where state = 'to_delete');
+    delete from package_extent where package_id in (select id from package where state = 'to_delete');
     delete from package where id in (select id from package where state = 'to_delete'); 
+commit;
+```
+
+### Delete dangling extents records
+
+The following SQL script removes all `package_extent` records that don't
+actively belong to any packages.
+
+```sql
+begin;
+    delete from package_extent where package_id not in (select id from package);
+commit;
+```
+
+### Delete user activity records
+The following SQL script removes all activity records from the database.
+Activity records are the results of users clicking around in the UI.
+
+```sql
+begin;
+    delete from activity_detail cascade;
+    delete from activity;
+commit;
+```
+
+### Delete old harvest objects
+
+The following SQL script was critical in reducing the overall size of the
+database and removing the revision records for havest objcts.
+
+```sql
+begin;
+    delete from harvest_object where id not in (
+        select distinct on(ho.package_id) ho.id from harvest_object ho
+        join package p on p.id = ho.package_id
+        order by ho.package_id, ho.import_started desc
+    );
+    delete from harvest_object_error where harvest_object_id not in (select id from harvest_object);
+    delete from harvest_object_extra where harvest_object_id not in (select id from harvest_object);
+commit;
+
+```
+
+### Delete old package extras
+The following script removes all old revisions of `package_extras` which are the
+metadata attributes to packages. These get bloated quickly because we keep a
+copy of every metadata attribute change over time, these are simple things like
+the temporal extents of the dataset. For packages that correspond to _realtime_
+datasets, these would get 10-100 rows per harvest.
+```
+begin;
+    delete from revision where id in (select revision_id from package_extra_revision where current is not true);
+    delete from package_extra_revision where current is not true;
+
+commit;
+```
+
+### Delete old resources
+The following script removes all old `resources`, which are the links to
+external resources like OPeNDAP, HTML, ERDDAP etc. As mentioned with the
+dangling records bullet, we found that several hundred thousand resource records
+had no attached package.
+
+```sql
+begin;
+    delete from revision where id in (select revision_id from resource_revision where current is not true);
+    delete from resource_revision where current is not true;
+commit;
+```
+
+### Delete old package revisions
+The following SQL script removes old revisions of packages.
+
+```sql
+begin;
+    delete from revision where id in (select revision_id from package_revision where current is not true);
+    delete from package_revision where current is not true;
+commit;
+```
+
+### Delete old tags
+The following SQL script removes tags that aren't currently being referenced.
+```sql
+begin;
+    delete from tag where id in (select tag_id from package_tag_revision where current is not true);
+    delete from package_tag where tag_id in (select tag_id from package_tag_revision where current is not true);
+    delete from revision where id in (select revision_id from package_tag_revision where current is not true);
+    delete from package_tag_revision where current is not true;
 commit;
 ```
 
