@@ -1,5 +1,60 @@
 Here are some SQL scripts that *dramatically* improve db performance.
 
+
+## Summary
+We noticed that there was increasingly more performance issues with the CKAN
+catalog for IOOS. Initially during our first few months of testing, we didn't
+notice any problems. Eventually it got to the point where we couldn't purge
+without waiting more than 5 minutes for the server to respond and we couldn't
+clear a harvest without waiting about half as long.
+
+We hit a critical point when the server (t2.medium EC-2 Instance) was incapable
+of performing a regular harvest. We tried some remedial repairs by shutting
+down all but one harvester and stopping all the jobs but one at a time. Even
+with this approach, we weren't able to bring the system to a working state. 
+
+We reached out to the community for guidance. I received some input from the
+CKAN IRC Channel and from the data.gov folks. Their recommendations let me make
+some database changes that immediately helped us. 
+
+We ended up having to wipe all the datasets out of the database because even
+after we cleaned up as much as we could the UI was still non-functional. We
+restored from a backup all of the user accounts and organizations and I
+recreated the harvests by hand.
+
+After a few days of investigations, we learned that there are several problems.
+
+1. There are a few dozen foreign key constraints in the database. PostgreSQL
+   checks each constraint rigorously which causes some performance slow-downs.
+   The folks at data.gov provided some excellent solutions for this.
+
+2. Revisions. CKAN stores a copy of every change ever made to a dataset. So,
+   every single harvest that we do, all the metadata gets stored as a revision
+   if it was changed in the slightest. So, we're storing several gigabytes of
+     old XML files that we don't need to be retaining as rows in our
+     `harvest_object` database.
+
+3. Dangling records. We found several hundred thousand records in the database
+   that weren't attached to any package or anything relevant. These were things
+   like harvest objects, package extents, package extras etc. CKAN apparently
+   lacks the internal mechanics to clean up these. I assume that these are
+   created and left dangling by failed harvests or something that doesn't
+   complete. 
+
+4. [Critical indexes missing.](#Constraints-and-Indexes) We found that very
+   important columns in several tables lacked indexes which makes general access
+   slow.
+
+5. [Object Relational Mapping](https://en.wikipedia.org/wiki/Object-relational_mapping) 
+   ORMs are great for programmers by the way they abstract the interface of a
+   relational database as an object in an object-oriented environment (like
+   Python). Unfortunately they may not always take full advantage of the
+   relational database's ability to make fast performant queries. We noticed
+   that several large transactional queries made by SQLAlchemy (CKAN's ORM of
+   choice) were hugely inefficient.
+
+### 
+
 ### Constraints and Indexes
 
 ```sql
