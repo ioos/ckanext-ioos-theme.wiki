@@ -176,3 +176,7 @@ begin;
     delete from package where id in (select id from package where state = 'to_delete'); 
 commit;
 ```
+
+# Database Schema
+
+![Schema](images/relationships.real.compact.png)
