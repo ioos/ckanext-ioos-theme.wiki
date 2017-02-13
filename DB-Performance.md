@@ -145,6 +145,8 @@ ALTER TABLE "public"."revision" DROP CONSTRAINT "revision_pkey";
 ALTER TABLE "public"."system_info_revision" DROP CONSTRAINT "system_info_revision_pkey";
 ```
 
+**BWA: I can't agree with dropping foreign key constraints entirely, if they break, they will likely cause the application to malfunction**
+
 The following SQL script creates indexes on several columns that are frequently
 accessed and used in JOIN-based queries.
 
