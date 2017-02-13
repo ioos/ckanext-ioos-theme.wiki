@@ -243,6 +243,7 @@ begin;
     delete from package where id in (select id from package where state = 'to_delete'); 
 commit;
 ```
+**BWA: USING `IN` like a `JOIN` creates is slower query plans in many cases, especially if there are many rows present**
 
 ### Delete dangling extents records
 
@@ -254,6 +255,8 @@ begin;
     delete from package_extent where package_id not in (select id from package);
 commit;
 ```
+
+**BWA: similar to above comment, but `NOT EXISTS` is usually the preferred form.**
 
 ### Delete user activity records
 The following SQL script removes all activity records from the database.
@@ -269,7 +272,7 @@ commit;
 ### Delete old harvest objects
 
 The following SQL script was critical in reducing the overall size of the
-database and removing the revision records for havest objcts.
+database and removing the revision records for harvest objects.
 
 ```sql
 begin;
