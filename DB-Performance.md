@@ -217,6 +217,8 @@ drop index idx_pkg_title;
 drop index idx_pkg_uname;
 ```
 
+**BWA: Consider using `CREATE INDEX CONCURRENTLY` if running on a production server, as it will not block insertion and deletion of rows, although it is more resource intensive**
+
 ### Purge deleted packages
 
 The following SQL script can be used to purge the database of packages that are
