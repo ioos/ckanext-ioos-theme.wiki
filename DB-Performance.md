@@ -269,6 +269,8 @@ begin;
 commit;
 ```
 
+**BWA: Consider using TRUNCATE if concurrency/MVCC issues are not a problem.  It runs much faster than DELETE**
+
 ### Delete old harvest objects
 
 The following SQL script was critical in reducing the overall size of the
