@@ -173,7 +173,7 @@ create index idx_resource_name on resource(name);
 --create index idx_resource_group_revision_rev_id on resource_group_revision(revision_id);
 --create index idx_resource_group_revision on resource_group_revision(id);
 
-create index idx_resource_revision on resource_revision(id);
+create index idx_resource_revision on resource_revision(package_id);
 --create index idx_resource_revision_res_grp_id on resource_revision(resource_group_id);
 create index idx_member_revision_id on member_revision(id);
 create index idx_member_revision_group_id on member_revision(group_id);
