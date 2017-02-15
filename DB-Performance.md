@@ -269,7 +269,8 @@ begin;
 commit;
 ```
 
-**BWA: Consider using TRUNCATE if concurrency/MVCC issues are not a problem.  It runs much faster than DELETE**
+**BWA: Consider using TRUNCATE if concurrency/MVCC issues are not a problem.  It runs much faster than DELETE.
+  The cascade here is an alias of table activity_detail -- it isn't an actual keyword in the DELETE grammar specification**
 
 ### Delete old harvest objects
 
