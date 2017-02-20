@@ -340,6 +340,10 @@ begin;
 commit;
 ```
 
+# Tuning/server settings, VACUUMING
+
+The database was tuned with various memory.  Server settings were updated to log long running queries and any failed statements.   It is important to note that due to PostgreSQL's MVCC model, old records are not immediately cleared out when updated or deleted.  These old row versions require `VACUUM`ing.  I (BWA) noticed there were quite a few of these old row versions removed when running `VACUUM ANALYZE VERBOSE`, so it may be necessary to tune the autovacuum daemon settings in postgresql.conf
+
 # Database Schema
 
 ![Schema](images/relationships.real.compact.png)
